@@ -295,6 +295,12 @@ body.editando .barra{top:0}
 .junta{display:flex;justify-content:center;padding:18px;background:var(--fundo)}
 .junta button{min-height:44px;border:1.5px dashed var(--suave);border-radius:8px;background:none;padding:6px 20px;font-weight:600;color:var(--suave)}
 .acao-edicao{display:inline-flex;align-items:center;min-height:48px;padding:8px 20px;border:0;border-radius:8px;background:#16191C;color:#fff;font-weight:700;margin-top:14px}
+.acao-edicao.leve{min-height:44px;padding:4px 14px;margin:0;background:color-mix(in srgb,currentColor 11%,transparent);color:inherit;font-weight:600;font-size:15px}
+.editando .gasto,.editando .doacao{cursor:pointer}
+.gasto .leve{grid-column:1/-1;justify-self:start;margin-top:10px;order:5}
+@media(min-width:760px){.gasto .leve{grid-column:2/-1}}
+.editando .doacao small{grid-column:1;align-self:center}
+.editando .doacao .v{text-align:right}
 .pendencias{background:#16191C;color:#fff;padding:20px var(--lado)}
 .pendencias .miolo{display:grid;gap:12px}
 .pendencias ul{display:flex;flex-wrap:wrap;gap:8px}
@@ -329,6 +335,10 @@ body.editando .barra{top:0}
 .folha .lista .nome small{display:block;color:var(--suave);font-size:15px}
 .folha .lista button:not(.nome){min-height:44px;min-width:44px;border:0;border-radius:8px;background:color-mix(in srgb,var(--suave) 16%,transparent);font-weight:600;padding:4px 12px}
 .folha .lista button:disabled{opacity:.35}
+.folha .lista .nome{min-width:0;overflow-wrap:break-word}
+.folha .lista strong{white-space:nowrap;font-variant-numeric:tabular-nums}
+.folha .lista .lixo{display:grid;place-items:center;padding:0;flex:none;margin-left:4px;color:light-dark(#A3261B,#FF9C92)}
+.lixo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .segmento{display:flex;flex-wrap:wrap;gap:8px}
 .segmento label{display:block;position:relative}
 .segmento input{position:absolute;opacity:0;width:100%!important;height:100%!important;inset:0;cursor:pointer}
@@ -360,6 +370,7 @@ body.editando .barra{top:0}
 #tarja .baixo button{min-height:48px;border:0;border-radius:8px;padding:6px 18px;background:#2A3036;color:#fff;font-weight:600}
 #tarja .baixo .ok{background:#fff;color:#16191C;font-weight:700}
 #pergunta{border:0;border-radius:12px;padding:24px;width:min(420px,calc(100vw - 36px));font:400 17px/1.5 var(--corpo)}
+#pergunta .dica{font-size:15px;line-height:1.45;color:var(--suave);margin-top:10px}
 #pergunta .botoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 #pergunta .bt{flex:1;min-width:130px}
 #recado{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:max-content;max-width:calc(100vw - 32px);padding:13px 20px;border-radius:10px;background:#16191C;color:#fff;font:600 16px/1.4 var(--corpo);box-shadow:0 8px 30px rgb(0 0 0/.4);border:1px solid #3A424A}

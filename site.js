@@ -166,7 +166,8 @@ const urlFonte = d => `https://fonts.googleapis.com/css2?family=${fonte(d).q}&di
 const IC = {
   gato: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4.5 3.5 12 9.6h8l7.5-6.1v15.2C27.500 25 22.400 29.500 16 29.500S4.500 25 4.500 18.700z" fill="currentColor"/><path d="m3 18.600 26-6.200v6.400L3 25z" fill="var(--cor)" stroke="var(--fundo)" stroke-width="1.300"/></svg>',
   esq: '<svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>', dir: '<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>',
-  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', lapis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>'
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', lapis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>',
+  lixo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.500 7V4.500h5V7M6.500 7l.9 12.500h9.200L17.500 7M10.300 10.800v5.200M13.700 10.800v5.200"/></svg>'
 };
 const ROTULO = { nota: 'Nota fiscal', comprovante: 'Comprovante', exame: 'Exame', receita: 'Receita', outro: 'Documento' };
 const CATEGORIA = { quimio: 'Quimioterapia', exame: 'Exame', consulta: 'Consulta', remedio: 'Remédio', outro: 'Outro gasto' };
@@ -216,17 +217,18 @@ ${ok ? `<div class="qr"><div id="qr">${qr(pixCodigo(d.pix, VALOR))}</div><p id="
   },
   contas(s, cam, d) {
     const r = resumo(d), g = recentes(d.gastos), o = recentes(d.doacoes), lim = TODAS ? o.length : 12, max = Math.max(r.e, r.s, 1);
+    const toque = (a, x) => ED ? ` data-a="${a}" data-id="${esc(x.id)}"` : '', mexer = (a, x, t) => ED ? `<button class="acao-edicao leve"${toque(a, x)} aria-label="Editar ou excluir: ${esc(t)}, ${brl(x.v)}">Editar ou excluir</button>` : '';
     return `<div class="miolo">${tx(cam + '.titulo', s.titulo, 'h2', { p: 'Título' })}${tx(cam + '.texto', s.texto, 'p', { c: 'txt', multi: 1 })}
 ${g.length || o.length ? `<dl class="totais"><div><dt>Entrou</dt><dd>${brl(r.e)}</dd></div><div><dt>Saiu</dt><dd>${brl(r.s)}</dd></div><div class="caixa"><dt>${r.c < 0 ? 'Falta cobrir' : 'Em caixa'}</dt><dd>${brl(Math.abs(r.c))}</dd></div></dl>
 ${r.e ? `<div class="uso" role="img" aria-label="${Math.round(Math.min(r.s / max, 1) * 100)}% do que entrou já foi gasto"><i style="width:${Math.min(r.s / max, 1) * 100}%"></i></div><p class="uso-l"><span>Gasto</span><span>${r.c < 0 ? '' : 'Em caixa'}</span></p>` : ''}` : ''}
-<div class="livro"><div><h3>Gastos</h3>${g.length ? `<ul>${g.map(x => `<li class="gasto"><p class="q">${dataBR(x.d)}</p><p class="o">${esc(x.o)}</p><p class="v">${brl(x.v)}</p><p class="r">${esc(CATEGORIA[x.c] || '')}${x.a?.length ? '' : `${x.c ? ' ' : ''}<span class="pendente">Nota ainda não saiu</span>`}</p>${x.a?.length ? `<div class="anexos">${x.a.map((a, i) => anexo(a, `gasto:${x.id}:${i}`, x)).join('')}</div>` : ''}</li>`).join('')}</ul>` : `<p class="nada">Nenhum gasto lançado ainda. O primeiro aparece aqui assim que a nota sair.</p>`}</div>
-<div><h3>Doações</h3>${o.length ? `<ul id="lista-doacoes">${o.slice(0, lim).map(x => `<li class="doacao"><span>${esc(x.n) || 'Anônimo'}</span><span class="v">${brl(x.v)}</span><small>${dataBR(x.d)}${x.m ? `. ${esc(x.m)}` : ''}</small></li>`).join('')}</ul>${o.length > lim ? `<button class="bt linha pequeno mais" data-a="todas">Ver todas as ${o.length}</button>` : ''}` : `<p class="nada">Nenhuma doação lançada ainda.</p>`}</div></div>
+<div class="livro"><div><h3>Gastos</h3>${g.length ? `<ul>${g.map(x => `<li class="gasto"${toque('gasto', x)}><p class="q">${dataBR(x.d)}</p><p class="o">${esc(x.o)}</p><p class="v">${brl(x.v)}</p><p class="r">${esc(CATEGORIA[x.c] || '')}${x.a?.length ? '' : `${x.c ? ' ' : ''}<span class="pendente">Nota ainda não saiu</span>`}</p>${x.a?.length ? `<div class="anexos">${x.a.map((a, i) => anexo(a, `gasto:${x.id}:${i}`, x)).join('')}</div>` : ''}${mexer('gasto', x, x.o)}</li>`).join('')}</ul>` : `<p class="nada">Nenhum gasto lançado ainda. O primeiro aparece aqui assim que a nota sair.</p>`}</div>
+<div><h3>Doações</h3>${o.length ? `<ul id="lista-doacoes">${o.slice(0, lim).map(x => `<li class="doacao"${toque('doacao', x)}><span>${esc(x.n) || 'Anônimo'}</span><span class="v">${brl(x.v)}</span><small>${dataBR(x.d)}${x.m ? `. ${esc(x.m)}` : ''}</small>${mexer('doacao', x, x.n || 'Anônimo')}</li>`).join('')}</ul>${o.length > lim ? `<button class="bt linha pequeno mais" data-a="todas">Ver todas as ${o.length}</button>` : ''}` : `<p class="nada">Nenhuma doação lançada ainda.</p>`}</div></div>
 ${ED ? `<button class="acao-edicao" data-a="novo-gasto">Lançar gasto com nota</button> <button class="acao-edicao" data-a="nova-doacao">Lançar doação</button>` : ''}</div>`;
   },
   diario(s, cam, d) {
     const l = recentes(d.diario), lim = TODAS ? l.length : 4;
     return `<div class="miolo">${tx(cam + '.titulo', s.titulo, 'h2', { p: 'Título' })}${s.texto || ED ? tx(cam + '.texto', s.texto, 'p', { c: 'txt', multi: 1, p: 'Texto de abertura (opcional)' }) : ''}
-<div class="posts">${l.slice(0, lim).map(x => `<article class="post"><time datetime="${esc(x.d)}">${dataBR(x.d)}</time>${x.t ? `<h3>${esc(x.t)}</h3>` : ''}${x.x ? `<p class="txt">${comLinks(x.x)}</p>` : ''}${x.f?.length ? `<div class="fotos">${x.f.map((f, i) => `<button data-a="ver" data-ver="diario:${esc(x.id)}:${i}">${img('', f, { solto: 1 })}</button>`).join('')}</div>` : ''}${ED ? `<div><button class="acao-edicao" data-a="post" data-id="${esc(x.id)}">Editar atualização</button></div>` : ''}</article>`).join('')}</div>
+<div class="posts">${l.slice(0, lim).map(x => `<article class="post"><time datetime="${esc(x.d)}">${dataBR(x.d)}</time>${x.t ? `<h3>${esc(x.t)}</h3>` : ''}${x.x ? `<p class="txt">${comLinks(x.x)}</p>` : ''}${x.f?.length ? `<div class="fotos">${x.f.map((f, i) => `<button data-a="ver" data-ver="diario:${esc(x.id)}:${i}">${img('', f, { solto: 1 })}</button>`).join('')}</div>` : ''}${ED ? `<div><button class="acao-edicao" data-a="post" data-id="${esc(x.id)}">Editar ou excluir</button></div>` : ''}</article>`).join('')}</div>
 ${l.length > lim ? `<button class="bt linha pequeno mais" data-a="todas">Ver as anteriores</button>` : ''}${ED ? `<button class="acao-edicao" data-a="post">Escrever atualização</button>` : ''}</div>`;
   },
   album(s, cam) {
@@ -312,13 +314,13 @@ const molde = (css, js, separado) => `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>${separado ? `\n<meta http-equiv="Content-Security-Policy" content="${POLITICA}">` : ''}
 ${M('cabeca')}${M('cabeca', 1)}
-${separado ? '<link rel="stylesheet" href="site.css">' : `<style id="css">${css}</style>`}
+${separado ? `<link rel="stylesheet" href="site.css?v=${separado}">` : `<style id="css">${css}</style>`}
 </head>
 <body class="chegando">
 ${M('pagina')}${M('pagina', 1)}
 <div id="editor"></div>
 ${M('dados')}${M('dados', 1)}
-<scr` + `ipt id="app"${separado ? ' src="site.js"' : ''}>${separado ? '' : js}</scr` + `ipt>
+<scr` + `ipt id="app"${separado ? ` src="site.js?v=${separado}"` : ''}>${separado ? '' : js}</scr` + `ipt>
 </body>
 </html>
 `;
@@ -346,10 +348,10 @@ const pintarPix = () => {
   document.querySelectorAll('.valores button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === VALOR));
 };
 let tempoRecado;
+const naFrente = () => [...document.querySelectorAll('dialog[open]')].pop() || $('editor');
 const recado = (t, fica) => {
-  const onde = [...document.querySelectorAll('dialog[open]')].pop() || $('editor');
   let r = $('recado'); if (!r) { r = document.createElement('p'); r.id = 'recado'; r.setAttribute('role', 'status'); }
-  onde.append(r); r.textContent = t; clearTimeout(tempoRecado); if (!fica) tempoRecado = setTimeout(() => { r.textContent = ''; }, 4500);
+  naFrente().append(r); r.textContent = t; clearTimeout(tempoRecado); if (!fica) tempoRecado = setTimeout(() => { r.textContent = ''; }, 4500);
 };
 const copiar = async (t, dito) => {
   try { await navigator.clipboard.writeText(t); recado(dito); return; } catch { /* navegador antigo ou dentro do Instagram */ }
@@ -357,7 +359,10 @@ const copiar = async (t, dito) => {
   let ok = false; try { ok = document.execCommand('copy'); } catch { /* sem permissão */ } c.remove();
   if (ok) recado(dito); else perguntar(`<p>Não consegui copiar sozinho. Segure o texto abaixo e copie:</p><p style="overflow-wrap:anywhere;user-select:all;margin-top:12px"><code>${esc(t)}</code></p>`, 'Fechar');
 };
-const janela = (id, cls = '') => { let j = $(id); if (!j) { j = document.createElement('dialog'); j.id = id; j.className = cls; $('editor').append(j); } return j; };
+const janela = (id, cls = '') => {
+  let j = $(id); if (!j) { j = document.createElement('dialog'); j.id = id; j.className = cls; j.addEventListener('close', () => { const r = $('recado'); if (r && j.contains(r)) naFrente().append(r); }); }   // o recado não some junto com a janela que fechou
+  if (!j.open) $('editor').append(j); return j;                     // a última que abre é a que está na frente
+};
 const perguntar = (html, sim, nao, perigo) => new Promise(ok => {
   const j = janela('pergunta'); j.innerHTML = `<div>${html}</div><div class="botoes">${nao ? `<button class="bt linha pequeno" value="">${esc(nao)}</button>` : ''}<button class="bt pequeno ${perigo ? 'perigo' : ''}" value="1">${esc(sim)}</button></div>`;
   let r = false; j.onclick = e => { const b = e.target.closest('button'); if (b) { r = !!b.value; j.close(); } }; j.onclose = () => ok(r); j.showModal();
@@ -427,10 +432,10 @@ const oferecerRascunho = async () => {
 /* painel lateral com formulário */
 const folha = (titulo, corpo, o = {}) => {
   const j = janela('folha'); j.className = 'folha' + (o.baixa ? ' baixa' : '');
-  j.innerHTML = `<form novalidate><header><h2>${esc(titulo)}</h2><button type="button" class="ic" data-f="fechar" aria-label="Fechar">${IC.x}</button></header><div class="corpo">${corpo}</div>${o.salvar || o.apagar ? `<footer>${o.apagar ? `<button type="button" class="bt pequeno perigo" data-f="apagar">Excluir</button>` : ''}${o.salvar ? `<button class="bt pequeno">${esc(o.ok || 'Salvar')}</button>` : ''}</footer>` : ''}</form>`;
+  j.innerHTML = `<form novalidate><header><h2>${esc(titulo)}</h2><button type="button" class="ic" data-f="fechar" aria-label="Fechar">${IC.x}</button></header><div class="corpo">${corpo}</div>${o.salvar || o.apagar || o.excluir ? `<footer>${o.apagar || o.excluir ? `<button type="button" class="bt pequeno perigo" data-f="apagar">Excluir</button>` : ''}${o.salvar ? `<button class="bt pequeno">${esc(o.ok || 'Salvar')}</button>` : ''}</footer>` : ''}</form>`;
   const fm = j.querySelector('form');
   fm.onsubmit = async e => { e.preventDefault(); if (!o.salvar) return; const r = await o.salvar(Object.fromEntries(new FormData(fm)), fm); if (r !== false) j.close(); };
-  fm.onclick = async e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === 'fechar') j.close(); else if (b.dataset.f === 'apagar') { if (await perguntar(`<p>Excluir? Dá para voltar atrás em Desfazer.</p>`, 'Excluir', 'Cancelar', 1)) { o.apagar(); j.close(); } } else o[b.dataset.f]?.(b, fm, e); };
+  fm.onclick = async e => { const b = e.target.closest('[data-f]'); if (!b) return; if (b.dataset.f === 'fechar') j.close(); else if (b.dataset.f === 'apagar') { if (o.excluir) { if (await o.excluir()) j.close(); } else if (await perguntar(`<p>Excluir? Dá para voltar atrás em Desfazer.</p>`, 'Excluir', 'Cancelar', 1)) { o.apagar(); j.close(); } } else o[b.dataset.f]?.(b, fm, e); };
   fm.oninput = e => o.aoMudar?.(Object.fromEntries(new FormData(fm)), fm, e);
   if (!j.open) j.showModal(); j.querySelector('.corpo').scrollTop = 0; o.pronto?.(fm);
   return fm;
@@ -505,13 +510,19 @@ const receber = async (lista, nome, usar) => {
 const tentar = async f => { try { return await f(); } catch (e) { recado(''); recado(e?.message || 'Não deu certo. Tente de novo.'); } };
 
 /* contas */
+const excluir = async (lista, id, depois) => {
+  const x = D[lista].find(g => g.id === id), gasto = lista === 'gastos', n = x.a?.length, feita = gasto && x.s && D.voltas.lista[x.s - 1]?.s === 'feita', fica = LOJA.tipo === 'github' && BASE[lista].some(g => g.id === id);
+  if (!await perguntar(`<p>Excluir ${gasto ? 'o gasto' : 'a doação'} de <strong>${brl(x.v)}</strong> (${esc(gasto ? x.o : x.n || 'Anônimo')}, ${dataBR(x.d)})?</p><p class="dica">${n ? `${n > 1 ? `Os ${n} arquivos dele saem` : 'O arquivo dele sai'} do site junto${fica ? `, mas ${n > 1 ? 'continuam' : 'continua'} no histórico do GitHub` : ''}. ` : ''}${feita ? `A sessão ${x.s} continua marcada como feita. Para mudar, toque no número dela na página. ` : ''}Dá para voltar atrás em Desfazer.</p>`, 'Excluir', 'Cancelar', 1)) return false;
+  mudar(d => { d[lista] = d[lista].filter(g => g.id !== id); }); depois?.(); recado(`${gasto ? 'Gasto excluído' : 'Doação excluída'}. Falta publicar.`); return true;
+};
 const folhaContas = () => {
-  const r = resumo(D), item = (x, a, t) => `<div><button type="button" class="nome" data-f="${a}" data-id="${esc(x.id)}">${esc(t)}<small>${dataBR(x.d)}${a === 'gasto' ? (x.a?.length ? `, ${plural(x.a.length, 'arquivo', 'arquivos')}` : ', sem nota') : ''}</small></button><strong>${brl(x.v)}</strong></div>`;
+  const r = resumo(D), item = (x, a, t) => `<div><button type="button" class="nome" data-f="${a}" data-id="${esc(x.id)}">${esc(t)}<small>${dataBR(x.d)}${a === 'gasto' ? (x.a?.length ? `, ${plural(x.a.length, 'arquivo', 'arquivos')}` : ', sem nota') : ''}</small></button><strong>${brl(x.v)}</strong><button type="button" class="lixo" data-f="tira" data-l="${a === 'gasto' ? 'gastos' : 'doacoes'}" data-id="${esc(x.id)}" aria-label="Excluir: ${esc(t)}, ${brl(x.v)}">${IC.lixo}</button></div>`;
   folha('Contas', `<p>Entrou <strong>${brl(r.e)}</strong>, saiu <strong>${brl(r.s)}</strong>, em caixa <strong>${brl(r.c)}</strong>.</p>
-<div class="botoes"><button type="button" class="bt pequeno" data-f="novoGasto">Lançar gasto</button><button type="button" class="bt linha pequeno" data-f="novaDoacao">Lançar doação</button><button type="button" class="bt linha pequeno" data-f="colar">Colar várias doações</button></div>
+<div class="botoes"><button type="button" class="bt pequeno" data-f="novoGasto">Lançar gasto</button><button type="button" class="bt linha pequeno" data-f="novaDoacao">Lançar doação</button><button type="button" class="bt linha pequeno" data-f="colar">Colar várias doações</button></div>${D.gastos.length || D.doacoes.length ? '<p class="dica">Lançou errado? Toque no nome para corrigir ou na lixeira para excluir.</p>' : ''}
 <h3>Gastos</h3><div class="lista">${recentes(D.gastos).map(x => item(x, 'gasto', x.o)).join('') || '<p class="dica">Nenhum ainda.</p>'}</div>
 <h3>Doações</h3><div class="lista">${recentes(D.doacoes).map(x => item(x, 'doacao', x.n || 'Anônimo')).join('') || '<p class="dica">Nenhuma ainda.</p>'}</div>`,
-    { novoGasto: () => folhaGasto(), novaDoacao: () => folhaDoacao(), colar: folhaColar, gasto: b => folhaGasto(b.dataset.id), doacao: b => folhaDoacao(b.dataset.id) });
+    { novoGasto: () => folhaGasto(), novaDoacao: () => folhaDoacao(), colar: folhaColar, gasto: b => folhaGasto(b.dataset.id), doacao: b => folhaDoacao(b.dataset.id),
+      tira: b => { const y = $('folha').querySelector('.corpo').scrollTop; excluir(b.dataset.l, b.dataset.id, () => { folhaContas(); $('folha').querySelector('.corpo').scrollTop = y; }); } });
 };
 const folhaGasto = id => {
   const x = D.gastos.find(g => g.id === id) || { d: hoje(), o: '', c: 'quimio', v: 0, a: [], s: '' }; let a = copia(x.a || []);
@@ -549,14 +560,14 @@ ${escolha('É o pagamento de qual sessão?', 's', { '': 'Nenhuma', ...Object.fro
       const igual = !id && D.gastos.find(g => g.v === centavos(v.v) && g.d === (v.d || hoje())); if (igual && !await perguntar(`<p>Já existe um gasto de <strong>${brl(igual.v)}</strong> nesse mesmo dia: ${esc(igual.o)}. Lançar mesmo assim?</p>`, 'Lançar', 'Voltar')) return false;
       mudar(d => { const n = { id: id || sorteio(), d: v.d || hoje(), o: v.o.trim(), c: v.c, v: centavos(v.v), s: v.s, a }, i = d.gastos.findIndex(g => g.id === id); if (i < 0) d.gastos.push(n); else d.gastos[i] = n;
         if (v.s && v.feita) { const s = d.voltas.lista[v.s - 1]; s.s = 'feita'; s.d = n.d; } }); recado('Gasto lançado. Falta publicar.');
-    }, apagar: id && (() => mudar(d => { d.gastos = d.gastos.filter(g => g.id !== id); }))
+    }, excluir: id && (() => excluir('gastos', id))
   });
 };
 const folhaDoacao = id => {
   const x = D.doacoes.find(g => g.id === id) || { d: hoje(), n: '', v: 0, m: '' };
   folha(id ? 'Editar doação' : 'Lançar doação', `${campo('Valor (R$)', 'v', emCampo(x.v), { modo: 'decimal', ex: '0,00' })}${campo('Data', 'd', x.d, { tipo: 'date' })}${campo('Quem doou', 'n', x.n, { ex: 'Anônimo', dica: 'Use só o primeiro nome, e só se a pessoa topar aparecer. Em branco, entra como Anônimo.' })}${campo('Recado de quem doou (opcional)', 'm', x.m)}`, {
     salvar(v, fm) { if (!centavos(v.v)) return erro(fm, 'Coloque o valor da doação.'); mudar(d => { const n = { id: id || sorteio(), d: v.d || hoje(), n: v.n.trim(), v: centavos(v.v), m: v.m.trim() }, i = d.doacoes.findIndex(g => g.id === id); if (i < 0) d.doacoes.push(n); else d.doacoes[i] = n; }); recado('Doação lançada. Falta publicar.'); },
-    apagar: id && (() => mudar(d => { d.doacoes = d.doacoes.filter(g => g.id !== id); }))
+    excluir: id && (() => excluir('doacoes', id))
   });
 };
 /* uma doação por linha, em qualquer ordem: "20/12 Maria 50,00" */
@@ -665,7 +676,7 @@ const trazerCopia = async () => {
 Object.assign(ACOES, {
   editar() { ED = true; pintar(); barraEdicao(); }, sair() { ED = false; pintar(); barraEdicao(); },
   desfazer() { const a = DESFAZER.pop(); if (!a) return; D = { ...JSON.parse(a), rev: D.rev }; SUJO = !igual(D, BASE); barraEdicao(); salvarRascunho(); pintar(); aplicarTema(); },
-  publicar: () => publicar(), contas: folhaContas, 'novo-gasto': () => folhaGasto(), 'nova-doacao': () => folhaDoacao(), pix: folhaPix, sessoes: folhaSessoes, diario: folhaDiario, post: b => folhaPost(b.dataset.id), aparencia: folhaAparencia, partes: folhaPartes, ajustes: folhaAjustes,
+  publicar: () => publicar(), contas: folhaContas, 'novo-gasto': () => folhaGasto(), 'nova-doacao': () => folhaDoacao(), gasto: b => folhaGasto(b.dataset.id), doacao: b => folhaDoacao(b.dataset.id), pix: folhaPix, sessoes: folhaSessoes, diario: folhaDiario, post: b => folhaPost(b.dataset.id), aparencia: folhaAparencia, partes: folhaPartes, ajustes: folhaAjustes,
   'nova-parte': folhaNova, opcoes: b => folhaOpcoes(+b.dataset.i), sobe: b => mover(+b.dataset.i, -1), desce: b => mover(+b.dataset.i, 1), esconde: b => mudar(d => { const s = d.secoes[+b.dataset.i]; s.visivel = !s.visivel; }),
   'ir-duvidas': () => document.querySelector('.perguntas')?.scrollIntoView(),
   'mais-pergunta': b => mudar(d => pegar(d, b.dataset.c).itens.push({ p: '', r: '' })), 'tira-pergunta': b => mudar(d => pegar(d, b.dataset.c).itens.splice(+b.dataset.i, 1)),
@@ -727,8 +738,9 @@ const lojaGitHub = ({ repo, chave, lembrar }) => {
     }
   };
 };
-const mensagemCommit = (a, d) => { const g = d.gastos.length - a.gastos.length, o = d.doacoes.length - a.doacoes.length, p = d.diario.length - a.diario.length;
-  return [g > 0 && plural(g, 'gasto lançado', 'gastos lançados'), o > 0 && plural(o, 'doação lançada', 'doações lançadas'), p > 0 && plural(p, 'atualização no diário', 'atualizações no diário')].filter(Boolean).join(', ') || 'Atualiza o site'; };
+const mensagemCommit = (a, d) => {
+  const so = (x, y, n) => x[n].filter(i => !y[n].some(k => k.id === i.id)).length, fala = (n, um, mais) => n > 0 && plural(n, um, mais);
+  return [fala(so(d, a, 'gastos'), 'gasto lançado', 'gastos lançados'), fala(so(a, d, 'gastos'), 'gasto excluído', 'gastos excluídos'), fala(so(d, a, 'doacoes'), 'doação lançada', 'doações lançadas'), fala(so(a, d, 'doacoes'), 'doação excluída', 'doações excluídas'), fala(so(d, a, 'diario'), 'atualização no diário', 'atualizações no diário')].filter(Boolean).join(', ') || 'Atualiza o site'; };
 const esperarNoAr = async rev => { for (let i = 0; i < 40; i++) { await new Promise(r => setTimeout(r, 6000)); try { if ((await (await fetch(`${location.pathname}?v=${Date.now()}`, { cache: 'no-store' })).text()).includes(`"rev": ${rev}`)) { quandoSalvou = 'Tudo no ar'; barraEdicao(); return recado('Já está no ar para todo mundo.'); } } catch { /* tenta de novo */ } } };
 
 const lojaClaude = (artifact, assets) => ({
@@ -751,7 +763,7 @@ const comecar = async volta => {
   D = JSON.parse($('dados').textContent); BASE = copia(D); VALOR = +volta?.valor || 0;
   if (VALOR || (!D.site.link && enderecoDe(D)) || !$('site').firstElementChild) pintar(); else if (self.claude) $('entrar').hidden = true;
   carregarFaixas(); setTimeout(() => document.body.classList.remove('chegando'), 2200);
-  document.addEventListener('click', e => { const f = ED && e.target.closest('[data-foto]'); if (f) { e.preventDefault(); return folhaFoto(f.dataset.foto); } const b = e.target.closest('[data-a]'); if (b) { if (b.closest('a')) e.preventDefault(); ACOES[b.dataset.a]?.(b); } });
+  document.addEventListener('click', e => { const f = ED && e.target.closest('[data-foto]'); if (f) { e.preventDefault(); return folhaFoto(f.dataset.foto); } const b = e.target.closest('[data-a]'), elo = e.target.closest('a'); if (b && !(elo && b.contains(elo) && b !== elo)) { if (b.closest('a')) e.preventDefault(); ACOES[b.dataset.a]?.(b); } });
   const s = $('site');
   s.addEventListener('focusin', e => { if (e.target.dataset.e) ultimaPilha = JSON.stringify(D); });
   s.addEventListener('input', e => {

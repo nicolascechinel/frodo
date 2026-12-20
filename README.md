@@ -31,6 +31,10 @@ Em **Contas > Lançar gasto > Preencher pela nota**, escolha a foto ou o PDF da 
 
 A leitura acontece no próprio aparelho, e só vai para o site a versão com as tarjas. Se um PDF não abrir para ser coberto, o site avisa e pergunta antes de enviar. Na primeira nota o site baixa o leitor, uns 5 MB, e depois usa a cópia guardada. Em iPhone com iOS anterior ao 16.4 a leitura não funciona, e aí é só preencher à mão.
 
+## Corrigir ou excluir um lançamento
+
+No modo de edição, toque no gasto ou na doação na própria página, ou abra **Contas**: tocar no nome corrige, e a lixeira exclui. Até publicar, dá para voltar atrás em **Desfazer**. O que já tinha sido publicado sai do site, mas continua no histórico do repositório.
+
 ## Notas fiscais e privacidade
 
 Toda foto ou PDF passa por uma tela para cobrir CPF, endereço, telefone, código de barras e QR code. O site sugere as tarjas, mas pode deixar passar alguma coisa. Confira e cubra **antes** de publicar: tudo o que está no site fica público, e o histórico guarda os arquivos antigos mesmo depois que eles saem da página. Em repositório privado, só quem tem acesso a ele vê esse histórico. Em repositório público, todo mundo vê.
