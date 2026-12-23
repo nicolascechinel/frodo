@@ -212,10 +212,12 @@ const acharTipo = (fs, tudo) => {
 
 /* onde há dado pessoal: CPF sempre; telefone, e-mail, endereço e conta só na parte de quem pagou.
    Vale a área toda depois do rótulo, mesmo que o leitor não tenha entendido o que está lá */
-const ROTULOS = /\b(cnp\S?\s*\S?\s*cpf(?:\s*\S?\s*nif)?|cpf(?:\s*\S?\s*(?:cnp[^\s:]?|nif))*(?:\s*do consumidor| n[º°o.]{1,2}(?=\s))?|endereco|logradouro|bairro(?:\s*[/|]?\s*distrito)?|cep|e-?\s?mail|(?:tele)?fone(?:\s*[/|]?\s*fax)?|celular|tel|agencia|ag|conta(?: corrente| de origem)?|c\/c|cc)\b\s*[:.;]*\s*|\b(nome|razao|municipio|cidade|uf|estado|pais|inscric\w*|insc|im|ie|data|hora|valor|banco|instituic\w*|chave|tipo|serie)\b/g;
+const ROTULOS = /\b(chave(?:\s*(?:d[eo]\s*)?pix)?(?!\s*(?:d[aeo]s?\b|nf|\S*acess|\S*segur))|cnp\S?\s*\S?\s*cpf(?:\s*\S?\s*nif)?|cpf(?:\s*\S?\s*(?:cnp[^\s:]?|nif))*(?:\s*do consumidor| n[º°o.]{1,2}(?=\s))?|endereco|logradouro|bairro(?:\s*[/|]?\s*distrito)?|cep|e-?\s?mail|(?:tele)?fone(?:\s*[/|]?\s*fax)?|celular|tel|agencia|ag|conta(?: corrente| de origem)?|c\/c|cc)\b\s*[:.;]*\s*|\b(nome|razao|municipio|cidade|uf|estado|pais|inscric\w*|insc|im|ie|data|hora|valor|banco|instituic\w*|chave|tipo|serie)\b/g;
 const rotulo = t => new RegExp(ROTULOS.source).test(t);
-const PLAUSIVEL = [[/cpf/, /(\d\D*){5}|[*•]{2}/], [/^(tel|fone|cel)/, /(\d\D*){8}/], [/^cep/, /(\d\D*){5}/], [/^(ag|conta|c\/?c)/, /(\d\D*){3}/], [/mail/, /\S{6}/], [/./, /[a-z]{3}/i]];
+const PLAUSIVEL = [[/^chave/, /(\d\D*){6}|@|\S{4,}\.(com|net|org|gov|br|edu)\b|[*•]{2}|[0-9a-f]{6,}-/i], [/cpf/, /(\d\D*){5}|[*•]{2}/], [/^(tel|fone|cel)/, /(\d\D*){8}/], [/^cep/, /(\d\D*){5}/], [/^(ag|conta|c\/?c)/, /(\d\D*){3}/], [/mail/, /\S{6}/], [/./, /[a-z]{3}/i]];
 const DONO = /tomador|destinatario|consumidor(?! eletr)|quem pagou|\borigem\b|\bpagador\b|\bcliente\s*:|\btutor[a]?\s*:|proprietari/, OUTRO = /prestador|emitente|quem recebeu|pago para|\bdestino\b|favorecido|recebedor|beneficiario|discriminac|descricao d|dados d[oa]s? (produto|servico)|servico prestado|calculo do imposto|intermediario|tributac/;
+/* onze números seguidos, sem ponto nem rótulo: é CPF se os dois últimos fecham a conta */
+const fechaCpf = s => { const d = s.replace(/\D/g, ''); return d.length === 11 && !/^(\d)\1+$/.test(d) && [9, 10].every(n => [...d.slice(0, n)].reduce((a, c, i) => a + c * (n + 1 - i), 0) * 10 % 11 % 10 === +d[n]); };
 const acharPessoais = fs => {
   const r = [], firmes = fs.flatMap(f => f.l.filter(p => p.c > 50 && /\w{2}/.test(p.t))), direita = Math.max(0, ...firmes.map(p => p.x1)), T = firmes.map(p => p.y1 - p.y0).sort((a, b) => a - b)[firmes.length >> 1] || 20;
   let dono = false, temCpf = false, falta = 0; const bota = ps => { if (ps.length) r.push(caixa(ps)); }, vazio = t => !/[\wÀ-ú*•]{2}/.test(t);
@@ -223,24 +225,27 @@ const acharPessoais = fs => {
   fs.forEach((f, i) => {
     const so = /^(?:\W|\w{1,2}\s)*(de|para)\W*$/.exec(f.n); if (DONO.test(f.n) || so?.[1] === 'de') dono = true; if (OUTRO.test(f.n) || so?.[1] === 'para') dono = false;
     const s = digitos(f.s), cabecalho = !/\d/.test(f.n) && f.cols.filter(q => /\b(nome|razao|data|hora|emissao|municipio|uf|inscric\w*|fone|telefone|cep|bairro|endereco|cpf|cnpj|e-?mail)\b/.test(q.n)).length > 1;
-    for (const m of s.matchAll(/(?<![\d./])(\d{3}[.\s]?\d{3}[.\s]?\d{3}\s?[-.\s]?\s?\d{2})(?![\d/])/g)) if (/[.-]/.test(m[1]) || /cpf/.test(f.n)) { bota(trecho(f, m.index, m.index + m[0].length)); temCpf = dono = true; }
+    for (const m of s.matchAll(/(?<![\d./])(\d{3}[.\s]?\d{3}[.\s]?\d{3}\s?[-.\s]?\s?\d{2})(?![\d/])/g)) if (/[.-]/.test(m[1]) || /cpf/.test(f.n) || fechaCpf(m[1])) { bota(trecho(f, m.index, m.index + m[0].length)); temCpf = dono = true; }
     for (const m of s.matchAll(/[*•xX]{2,3}\s?[.,]?\s?\d{3}\s?[.,]\s?\d{3}(?:\s?[-–.]?\s?[*•xX"'“”]{1,3})?|\S{0,4}[.,]?\d{3}[.,]\d{3}\s?[-–]\s?[*•"“”][*•xX"'“”]*/g)) { bota(trecho(f, m.index, m.index + m[0].length)); temCpf = dono = true; }
     for (const [j, c] of f.cols.entries()) {
       const ms = [...c.n.matchAll(ROTULOS)].filter((m, u, l) => !dono || !m[1] || !l[u - 1]?.[1] || /cpf/.test(m[1] + l[u - 1][1]) || vazio(c.n.slice(l[u - 1].index + l[u - 1][0].length, m.index)));   // rótulos pessoais em seguida viram uma tarja só
       for (const [u, m] of ms.entries()) {
-        const cpf = /cpf/.test(m[1] || ''); if (!m[1] || !(dono || cpf)) continue; const ini = m.index + m[0].length, fim = ms[u + 1]?.index ?? c.n.length, certo = PLAUSIVEL.find(x => x[0].test(m[1]))[1], rot = trecho(c, m.index, m.index + m[1].length), z = caixa(rot, 0), alt = z[3] - z[1], firme = cpf || (m[1].length > 2 && Math.min(...rot.map(p => p.c)) > 60);
+        const cpf = /cpf/.test(m[1] || ''), pix = /^chave/.test(m[1] || ''); if (!m[1] || !(dono || cpf || pix)) continue;   // a chave Pix pode ser CPF, telefone ou e-mail: cobre a de quem paga e a de quem recebe
+        const ini = m.index + m[0].length, fim = ms[u + 1]?.index ?? c.n.length, certo = PLAUSIVEL.find(x => x[0].test(m[1]))[1], rot = trecho(c, m.index, m.index + m[1].length), z = caixa(rot, 0), alt = z[3] - z[1], firme = cpf || (m[1].length > 2 && Math.min(...rot.map(p => p.c)) > 60);
         let alvo = trecho(c, ini, fim), valor = digitos(c.s.slice(ini, fim)), linha = f;
         if (vazio(valor)) {                                                              // rótulo sozinho: o valor está ao lado, embaixo ou no começo da outra linha
           const depois = fs.slice(i + 1, i + 4), ultimo = u === ms.length - 1, lado = ultimo && f.cols[j + 1], baixo = ultimo && depois.flatMap(q => q.cols).find(q => { const b = caixa(q.l, 0); return b[1] - z[3] > -alt * .5 && b[1] - z[3] < alt * 1.7 && b[0] < z[2] + alt && b[2] > z[0] - alt * .5; }), quebra = ultimo && !lado && c.n.length > 24 && depois[0]?.cols[0];
           const l = [lado, baixo, quebra].filter(q => q && !rotulo(q.n)), q = l.find(q => certo.test(digitos(q.s))) || (cpf && l[0]) || null; alvo = q ? q.l : []; valor = q ? digitos(q.s) : ''; if (q) linha = fs.find(f => f.cols.includes(q));
         }
         if (cpf && (CNPJ.test(valor) || /\/\s?\d{3}/.test(valor) || (valor.match(/\d/g) || []).length > 12 || /nao|informad|identif/.test(limpo(valor)))) continue; if (cpf) temCpf = dono = true;
+        if (pix && CNPJ.test(valor)) continue;                                            // chave de empresa é dado público
+        if (pix && /^[0-9a-f\s-]{6,40}$/i.test(valor) && /-/.test(valor)) { const n = fs.indexOf(linha), b = alvo.length && caixa(alvo, 0), q = b && fs[n + 1]?.cols.find(q => /^[0-9a-f\s-]{3,32}$/i.test(q.s.trim()) && /\d/.test(q.s) && !/\d{2}[/:]\d{2}/.test(q.s) && caixa(q.l, 0)[2] > b[0] && caixa(q.l, 0)[0] < b[2]); if (q && valor.replace(/\s/g, '').length < 36) bota(q.l); }   // chave aleatória quebrada em duas linhas
         if (certo.test(valor)) { if (cpf) { const corte = /[,;]|\s[a-zà-ú]{2,}/i.exec(valor); if (corte && corte.index > 8 && linha === f && alvo[0] !== f.cols[j + 1]?.l[0]) alvo = trecho(c, ini, ini + corte.index); } bota(alvo); continue; }
         if (!firme || (alvo.length && !/\d|[*•]/.test(valor) && Math.min(...alvo.map(p => p.c)) > 70)) continue; falta++;                                                   // não deu para ler: cobre o lugar onde o dado deve estar
         if (alvo.length) { const [x0, y0, , y1] = caixa(alvo, .15); r.push([x0, y0, Math.max(limite(linha, x0 + T), caixa(alvo, .2)[2]), y1]); } else if (cabecalho) r.push([z[0] - T * .2, z[3] + T * .1, limite(f, z[2]), z[3] + T * 2]); else if (cpf || m[0].includes(':')) r.push([z[2] + T * .4, z[1] - T * .15, limite(f, z[2]), z[3] + T * .15]);
       }
       if (!dono) continue; const q = digitos(c.s);
-      for (const m of q.matchAll(/[\w.+-]+@[\w-]+(\.[\w-]+)+|[^\s,;:]{4,}\.(?:com|net|org|gov)(?:\.br)?\b|\(?\d{2}\)?\s?9?\s?\d{4}\s?-\s?\d{4}(?!\d)|\d{5}-\d{3}(?!\d)/g)) bota(trecho(c, m.index, m.index + m[0].length));
+      for (const m of q.matchAll(/[\w.+-]+@[\w-]+(\.[\w-]+)+|(?<!https?:\S*)(?<![\w/.])[^\s,;:/]{4,}\.(?:com|net|org|gov)(?:\.br)?\b|\(?\d{2}\)?\s?9?\s?\d{4}\s?-\s?\d{4}(?!\d)|\d{5}-\d{3}(?!\d)/g)) bota(trecho(c, m.index, m.index + m[0].length));
       const e = /(?:\brua\b|\br\.\s|avenida|\bav\b|alameda|rodovia|travessa|servidao|estrada|\bpraca\b).{5,}/.exec(c.n); if (e) { const fim = /\s(?:municipio|cidade|e-?mail|telefone|fone|uf)\b/.exec(e[0]); bota(trecho(c, e.index, e.index + (fim ? fim.index : e[0].length))); }
     }
   });

@@ -37,7 +37,7 @@ No modo de edição, toque no gasto ou na doação na própria página, ou abra 
 
 ## Notas fiscais e privacidade
 
-Toda foto ou PDF passa por uma tela para cobrir CPF, endereço, telefone, código de barras e QR code. O site sugere as tarjas, mas pode deixar passar alguma coisa. Confira e cubra **antes** de publicar: tudo o que está no site fica público, e o histórico guarda os arquivos antigos mesmo depois que eles saem da página. Em repositório privado, só quem tem acesso a ele vê esse histórico. Em repositório público, todo mundo vê.
+Toda foto ou PDF passa por uma tela para cobrir CPF, endereço, telefone, chave Pix, código de barras e QR code. O site sugere as tarjas, mas pode deixar passar alguma coisa. Confira e cubra **antes** de publicar: tudo o que está no site fica público, e o histórico guarda os arquivos antigos mesmo depois que eles saem da página. Em repositório privado, só quem tem acesso a ele vê esse histórico. Em repositório público, todo mundo vê.
 
 Se um dado pessoal escapar, remover pelo site não basta. É preciso [limpar o histórico do repositório](https://docs.github.com/pt/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
